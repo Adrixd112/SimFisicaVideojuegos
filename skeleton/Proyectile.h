@@ -1,6 +1,7 @@
 #pragma once
 #include "BetterParticle.h"
 
+class Scene;
 class Proyectile :protected BetterParticle<Proyectile>
 {
 	friend class Scene;
@@ -27,5 +28,7 @@ protected:
 		std::cout << deathCountdown << "\n";
 		BetterParticle<Proyectile>::Integrate(dt);
 	}
+public:
+	static std::function<void(Proyectile*, double)>  generateTrail(float d, const Vector4& color, float radius,Scene*scene);
 };
 

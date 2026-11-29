@@ -13,7 +13,7 @@ void Scene_3B::init()
 	RenderItem_Prefab ripParticulaGris(CreateShape(physx::PxSphereGeometry(0.5f)), Vector4(0.4, 0.4, 0.4, 1));
 
 	p.SetEmittingFunction(Vector3D(0, -1, 0).normalize(), 3, 20, 20, 100, GenerateBetterParticlePrefab<BetterParticle<>>(ripParticulaGris, 10,10), GetParticleSystem("1"));
-	p.transform.p = { 0,50,0 };
+	p.SetPosition({ 0,50,0 });
 	GetParticleSystem("1")->addParticle(p);
 
 	//Rectangular-uniforme2
@@ -24,7 +24,7 @@ void Scene_3B::init()
 	RenderItem_Prefab ripParticulaRoja(CreateShape(physx::PxSphereGeometry(0.5f)), Vector4(0.8, 0.8, 0.2, 1));
 
 	p2.SetEmittingFunction(Vector3D(0, -1, 0).normalize(), 3, 20, 20, 100, GenerateBetterParticlePrefab<BetterParticle<>>(ripParticulaRoja, 10, 30), GetParticleSystem("2"));
-	p2.transform.p = { 0,50,0 };
+	p2.SetPosition({ 0,50,0 });
 
 	GetParticleSystem("2")->addParticle(p2);
 

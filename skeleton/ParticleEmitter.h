@@ -83,7 +83,7 @@ private:
 			{
 				pNueva->v = { 0,0, vel };
 				pNueva->v.RotateToDirPlane(dir);
-				pNueva->transform.p = this->transform.p+SquaredUniformDistribution_Oriented(dir, w, h);
+				pNueva->SetPosition(this->GetPosition() + SquaredUniformDistribution_Oriented(dir, w, h));
 			}
 		}
 	}
@@ -129,7 +129,7 @@ private:
 
 				pNueva->v = (posF - pos0).normalize()*vel;
 
-				pNueva->transform.p = pos0 + this->transform.p;
+				pNueva->SetPosition( pos0 + this->GetPosition());
 			}
 		}
 	}
@@ -175,7 +175,7 @@ private:
 
 				pNueva->v = (posF - pos0).normalize() * vel;
 
-				pNueva->transform.p = pos0 + this->transform.p;
+				pNueva->SetPosition(pos0 + this->GetPosition());
 			}
 		}
 	}

@@ -4,13 +4,32 @@
 class Particle
 {
 	friend class Scene;
-public:
-	physx::PxTransform transform;
-	Vector3D v;
-	Vector3D a;
+
+private:
+	bool hasStartedMoving;
+	void (Particle::* integrateFunc)(double);
 
 	Vector3D p0;
+	physx::PxTransform transform;
 
+protected:
+
+	RenderItemP* renderItem;
+public:
+
+	Vector3D v;
+	Vector3D a;
+	void SetPosition(const Vector3D& p,bool setHasStartedMoving = false) {
+		p0 = p;
+		transform.p = p;
+		hasStartedMoving = hasStartedMoving && !setHasStartedMoving;
+	}
+	Vector3D GetPosition() {
+		return transform.p;
+	}
+	Vector3D GetP0() {
+		return p0;
+	}
 	double w; // 1/m
 
 	double damping;
@@ -26,12 +45,8 @@ public:
 	virtual void SetRenderItemPrefab(const RenderItem_Prefab& ri);
 
 	virtual RenderItem* GetRenderItem() const { return renderItem; }
-protected:
-	RenderItemP* renderItem;
 
-private:
-	bool hasStartedMoving;
-	void (Particle::* integrateFunc)(double);
+
 protected:
 
 	Particle(): renderItem(nullptr) {};

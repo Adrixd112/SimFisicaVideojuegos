@@ -123,13 +123,13 @@ public:
 	//}
 
 
-	bool addParticleSystem(std::string name) {
+	ParticleSystem* addParticleSystem(std::string name,bool warnIfExixting = true) {
 		if (particleSystems.find(name) != particleSystems.end())
 		{
-			std::cout << "------WARNING: El particleSystem \"" << name << "\" YA existe------\n";
-			return false;
+			if(warnIfExixting)std::cout << "------WARNING: El particleSystem \"" << name << "\" YA existe------\n";
 		}
-		particleSystems[name];
+		
+		return &particleSystems[name];
 	}
 
 	ParticleSystem* GetParticleSystem(std::string name) {

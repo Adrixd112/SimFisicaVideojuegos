@@ -42,7 +42,7 @@ Particle::Particle(const Particle& other) :
 	}
 };
 
-Particle::Particle(const Vector3D& pos, const Vector3D& v,  double damping, double w, RenderItemP* renderItem, bool hasRenderItem) :transform(physx::PxTransform(pos)), v(v), a(Vector3D::Zero), damping(damping), hasStartedMoving(false), w(w), integrateFunc(&Particle::semiEulerIntegrate)
+Particle::Particle(const Vector3D& pos, const Vector3D& v,  double damping, double w, RenderItemP* renderItem, bool hasRenderItem) :transform(physx::PxTransform(pos)), p0(pos), v(v), a(Vector3D::Zero), damping(damping), hasStartedMoving(false), w(w), integrateFunc(&Particle::semiEulerIntegrate)
 {
 	if (hasRenderItem)
 	{

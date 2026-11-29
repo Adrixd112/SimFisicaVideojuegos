@@ -9,7 +9,7 @@ void Scene_3::init()
 	//Cónica-orientada-normal
 
 	Particle_Prefab<ParticleEmitter_Conical_Normal> pcn = GenerateBetterParticlePrefab<ParticleEmitter_Conical_Normal>(rip,-1, std::numeric_limits<double>::infinity());
-	pcn.transform.p = { 0,0,0 };
+	pcn.SetPosition({ 0,0,0 });
 
 	RenderItem_Prefab ripParticulaAzul2(CreateShape(physx::PxSphereGeometry(0.3)), Vector4(0.2, 0.3, 1, 1));
 
@@ -20,7 +20,7 @@ void Scene_3::init()
 	addParticle({ 0,0,-8 });
 	addParticle({ -8,0,0 });
 
-	partAgua.SetWillDieConditions([](BetterParticle<>* self)->bool {return self->transform.p.y <= -1; });
+	partAgua.SetWillDieConditions([](BetterParticle<>* self)->bool {return self->GetPosition().y <= -1; });
 
 	pcn.SetEmittingFunction(Vector3D(0, 1, 0).normalize(), 30, 1, 1.2,0.5, 100, 
 		partAgua,
