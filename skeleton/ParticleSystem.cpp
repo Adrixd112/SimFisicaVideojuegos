@@ -123,17 +123,18 @@ void ParticleSystem::updateParticles(float dt,float sceneT)
 		if (particles[i] != nullptr)
 			if (particles[i]->GetAlive())
 			{
-				particles[i]->a = Vector3D::Zero;
+				Vector3D forceSum = Vector3D::Zero;
 				if(particles[i]->w!=0)
 				{
 					if (forceGeneratorsActive) {
 						for (int fi = 0;fi < STATIC_MAX_FORCEGEN_COUNT;fi++) {
 							std::shared_ptr<ForceGenerator> fgen = generalForceGenerators[fi];
 							if (fgen != nullptr && fgen->getActive()) {
-								particles[i]->a += fgen->CalculateForce(particles[i]) * particles[i]->w;//a = F/m = F*w
+								forceSum += fgen->CalculateForce(particles[i]);//a = F/m = F*w
 							}
 						}
 					}
+					particles[i]->a = forceSum * particles[i]->w;
 				}
 
 				particles[i]->Integrate(dt);
