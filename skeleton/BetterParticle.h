@@ -73,9 +73,8 @@ class BetterParticle :public GenericBetterParticle
 {
 	friend class Scene;
 	friend class ParticleSystem;
-
 private:
-
+protected:
 	//punteros a funciones que reciben la part�cula sobre la que se llamar� a la funci�n.
 	std::function<void(NormalizeBetterParticle<BP>*, double)> extraUpdateFunc;
 	std::function<void(NormalizeBetterParticle<BP>*)> onDeath;
@@ -174,8 +173,8 @@ public:
 template <typename BP>
 class Particle_Prefab : public BP {
 	static_assert(
-		std::is_base_of<GenericBetterParticle, BP>::value,
-		"BP must inherit from GenericBetterParticle"
+		std::is_base_of<BetterParticle<BP>, BP>::value || std::is_same<BP,BetterParticle<void>>::value ,
+		"BP must be or inherit from BetterParticle"
 		);
 
 	friend class Scene;
@@ -191,7 +190,23 @@ public:
 		if (this->Particle::renderItem != nullptr) this->Particle::renderItem->SetTransform(nullptr);
 	}
 	~Particle_Prefab() = default;
-	
+
+	void SetExtraUpdateFunc(std::function<void(BP*, double)> func)
+	{
+		extraUpdateFunc = std::move(func);
+	}
+
+	void SetOnDeath(std::function<void(BP*)> func) {
+		onDeath = std::move(func);
+	}
+
+	void SetWillDieConditions(std::function<bool(BP*)> func) {
+		willDieConditions = std::move(func);
+	}
+
+	void SetIsSleep(std::function<bool(BP*)> func) {
+		isSleep = std::move(func);
+	}
 };
 
 
@@ -200,7 +215,7 @@ public:
 
 template<typename BP>
 using IsOrInheritsFromBetterParticle = std::enable_if_t<
-	std::is_base_of<GenericBetterParticle, BP>::value,
+	std::is_base_of<BetterParticle<BP>, BP>::value || std::is_same<BP, BetterParticle<void>>::value,
 	BP
 >;
 

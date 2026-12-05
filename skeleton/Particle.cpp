@@ -20,13 +20,16 @@ void Particle::SetRenderItemPrefab(const RenderItem_Prefab& ri)
 
 void Particle::Integrate(double dt)
 {
-	(this->*integrateFunc)(dt);
+	Vector3D a;
+	a = f * w;
+	(this->*integrateFunc)(dt,a);
+	f = Vector3D::Zero;
 }
 
 Particle::Particle(const Particle& other) :
 	transform(other.transform),
 	v(other.v),
-	a(Vector3D::Zero),
+	f(Vector3D::Zero),
 	p0(other.p0),
 	w(other.w),
 	damping(other.damping),
@@ -42,7 +45,7 @@ Particle::Particle(const Particle& other) :
 	}
 };
 
-Particle::Particle(const Vector3D& pos, const Vector3D& v,  double damping, double w, RenderItemP* renderItem, bool hasRenderItem) :transform(physx::PxTransform(pos)), v(v), a(Vector3D::Zero), damping(damping), hasStartedMoving(false), w(w), integrateFunc(&Particle::semiEulerIntegrate)
+Particle::Particle(const Vector3D& pos, const Vector3D& v,  double damping, double w, RenderItemP* renderItem, bool hasRenderItem) :transform(physx::PxTransform(pos)), p0(pos), v(v), f(Vector3D::Zero), damping(damping), hasStartedMoving(false), w(w), integrateFunc(&Particle::semiEulerIntegrate)
 {
 	if (hasRenderItem)
 	{
@@ -89,7 +92,7 @@ Particle& Particle::operator=(const Particle& other)
 
 	transform = other.transform;
 	v = other.v;
-	a =Vector3D::Zero;
+	f =Vector3D::Zero;
 	p0 = other.p0;
 	w = other.w;
 	damping = other.damping;
@@ -107,7 +110,7 @@ Particle::~Particle()
 	}
 }
 
-void Particle::eulerIntegrate(double dt)
+void Particle::eulerIntegrate(double dt, const Vector3D& a)
 {
 
 	p0 = transform.p;
@@ -116,7 +119,7 @@ void Particle::eulerIntegrate(double dt)
 	hasStartedMoving = true;
 }
 
-void Particle::semiEulerIntegrate(double dt)
+void Particle::semiEulerIntegrate(double dt, const Vector3D& a)
 {
 	p0 = transform.p;
 	v = (v + a * dt) * pow(damping, dt);
@@ -124,10 +127,10 @@ void Particle::semiEulerIntegrate(double dt)
 	hasStartedMoving = true;
 }
 
-void Particle::verletIntegrate(double dt)
+void Particle::verletIntegrate(double dt, const Vector3D& a)
 {
 	if (!hasStartedMoving) {
-		semiEulerIntegrate(dt);
+		semiEulerIntegrate(dt,a);
 		hasStartedMoving = true;
 	}
 	else {

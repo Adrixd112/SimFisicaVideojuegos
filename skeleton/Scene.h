@@ -19,9 +19,9 @@
 #include "WindForceGenerator.h"
 #include "ExplosionForceGenerator.h"
 
-// Clase base para las distintas escenas de la aplicación.
-// Provee la interfaz mínima que debe implementar cualquier escena:
-// inicialización, limpieza, actualización por frame y manejo de teclado.
+// Clase base para las distintas escenas de la aplicaciï¿½n.
+// Provee la interfaz mï¿½nima que debe implementar cualquier escena:
+// inicializaciï¿½n, limpieza, actualizaciï¿½n por frame y manejo de teclado.
 class Scene
 {
 public:
@@ -29,7 +29,7 @@ public:
 	explicit Scene(std::string name) : m_name(std::move(name)), sCamera(nullptr),timeSinceSceneInit(0) { paused = false; }
 	virtual ~Scene() = default;
 
-	// Inicializa recursos de la escena (físicos, gráficos, datos, ...).
+	// Inicializa recursos de la escena (fï¿½sicos, grï¿½ficos, datos, ...).
 	virtual void init() = 0;
 
 	// Libera los recursos asignados en init().
@@ -97,15 +97,11 @@ public:
 		return particles.back();
 	}
 
-	Proyectile* addProyectile(const Vector3D& pos, double vRealProp, const Vector3D& v = Vector3D::Zero,  double damping = 0.97, double w = 1) {
-		Proyectile* p = new Proyectile(pos, vRealProp, v,  damping, w);
-		particles.push_back(p);
-		return p;
+	Particle_Prefab<Proyectile> GenerateProyectile(const Vector3D& pos, double vRealProp, const Vector3D& v = Vector3D::Zero, double deathCountdown=-1, double damping = 0.97, double w = 1) {
+		return Proyectile(pos, vRealProp, v,deathCountdown, damping, w);
 	}
-	Proyectile* addProyectile(double m, const Vector3D& pos, const Vector3D& dirV, double vReal, double vSim, double damping = 0.97) {
-		Proyectile* p = new Proyectile(m, pos, dirV, vReal, vSim, damping);
-		particles.push_back(p);
-		return p;
+	Particle_Prefab<Proyectile> GenerateProyectile(double m, const Vector3D& pos, const Vector3D& dirV, double vReal, double vSim,double deathCountdown = -1, double damping = 0.97) {
+		return Proyectile(m, pos, dirV, vReal, vSim,deathCountdown, damping);
 	}
 	/*Proyectile* addProyectile(const Vector3D& pos, double damping, double vRealProp, const Vector3D& v = Vector3D::Zero, const Vector3D& a = Vector3D::Zero)
 	{
@@ -127,13 +123,13 @@ public:
 	//}
 
 
-	bool addParticleSystem(std::string name) {
+	ParticleSystem* addParticleSystem(std::string name,bool warnIfExixting = true) {
 		if (particleSystems.find(name) != particleSystems.end())
 		{
-			std::cout << "------WARNING: El particleSystem \"" << name << "\" YA existe------\n";
-			return false;
+			if(warnIfExixting)std::cout << "------WARNING: El particleSystem \"" << name << "\" YA existe------\n";
 		}
-		particleSystems[name];
+		
+		return &particleSystems[name];
 	}
 
 	ParticleSystem* GetParticleSystem(std::string name) {
@@ -197,7 +193,7 @@ public:
 		return p;
 	}
 
-	//Invariantes: todo renderItem existente debe estar en una partícula o en la lista de la escena y todo renderItem de la lista de la escena existe.
+	//Invariantes: todo renderItem existente debe estar en una partï¿½cula o en la lista de la escena y todo renderItem de la lista de la escena existe.
 	bool removeRenderItem(RenderItemO*& ri) {
 		bool found = nonParticleRenderItems.erase(ri); //devuelve int n elems borrados que solo pueden ser 0->false o 1->true
 		if (found)
@@ -207,8 +203,8 @@ public:
 		}
 		return found;
 	}
-	// Actualiza la lógica de la escena.
-	// dt: tiempo en segundos transcurrido desde la última actualización.
+	// Actualiza la lï¿½gica de la escena.
+	// dt: tiempo en segundos transcurrido desde la ï¿½ltima actualizaciï¿½n.
 	virtual void update(double dt) {};
 	void physicsUpdate(double dt) {
 		if (!paused)
@@ -221,10 +217,10 @@ public:
 		}
 
 	}
-	// Manejo de pulsación de tecla.
-	// Se recibe la tecla pulsada y la transformada de la cámara para
-	// permitir respuestas dependientes de la orientación/posición de la cámara.
-	// Método opcional que puede ser sobrescrito por escenas que lo necesiten.
+	// Manejo de pulsaciï¿½n de tecla.
+	// Se recibe la tecla pulsada y la transformada de la cï¿½mara para
+	// permitir respuestas dependientes de la orientaciï¿½n/posiciï¿½n de la cï¿½mara.
+	// Mï¿½todo opcional que puede ser sobrescrito por escenas que lo necesiten.
 	virtual void keyPress(unsigned char key, const physx::PxTransform& cameraTransform) {};
 
 	void keyPressSceneParent(unsigned char key, const physx::PxTransform& cameraTransform)
@@ -244,13 +240,13 @@ public:
 	double getTimeSinceSceneInit() { return timeSinceSceneInit; }
 
 protected:
-	// Nombre de la escena (útil para identificarla en menús o logs).
+	// Nombre de la escena (ï¿½til para identificarla en menï¿½s o logs).
 	std::string m_name;
 	Camera* sCamera;
 	bool paused;
 	double timeSinceSceneInit;
 private:
-
+	
 	std::unordered_map<std::string, ParticleSystem> particleSystems;
 	std::unordered_set<RenderItemO*> nonParticleRenderItems;
 	std::vector<TransformSPointer> nonParticleTransforms;

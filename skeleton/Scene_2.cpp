@@ -19,7 +19,7 @@ void Scene_2::init()
 	//Cónica-orientada-uniforme
 
 	Particle_Prefab<ParticleEmitter_Conical> pc = GenerateBetterParticlePrefab<ParticleEmitter_Conical>(rip);
-	pc.transform.p = { 0,0,-100 };
+	pc.SetPosition({ 0,0,-100 });
 
 	RenderItem_Prefab ripParticulaAzul(CreateShape(physx::PxSphereGeometry(2)), Vector4(0.3, 0.3, 1, 1));
 
@@ -27,7 +27,7 @@ void Scene_2::init()
 
 	partConMuerteEnZona.SetWillDieConditions([](BetterParticle<>* self)->bool 
 		{ 
-		return self->transform.p.y + self->transform.p.x > 100;
+		return self->GetPosition().y + self->GetPosition().x > 100;
 		}
 	);
 
@@ -38,7 +38,7 @@ void Scene_2::init()
 	//Cónica-orientada-normal
 
 	Particle_Prefab<ParticleEmitter_Conical_Normal> pcn = GenerateBetterParticlePrefab<ParticleEmitter_Conical_Normal>(rip);
-	pcn.transform.p = { 100,0,0 };
+	pcn.SetPosition({ 100,0,0 });
 
 	RenderItem_Prefab ripParticulaAzul2(CreateShape(physx::PxSphereGeometry(0.5f)), Vector4(0.5, 0.5, 1, 1));
 

@@ -4,16 +4,49 @@
 class Particle
 {
 	friend class Scene;
-public:
-	physx::PxTransform transform;
-	Vector3D v;
-	Vector3D a;
+
+private:
+	bool hasStartedMoving;
+	void (Particle::* integrateFunc)(double,const Vector3D&);
 
 	Vector3D p0;
+	Vector3D f;
 
 	double w; // 1/m
-
+	Vector3D v;
 	double damping;
+
+	physx::PxTransform transform;
+
+protected:
+
+	RenderItemP* renderItem;
+public:
+
+	
+
+	void SetPosition(const Vector3D& p,bool setHasStartedMoving = false) {
+		p0 = p;
+		transform.p = p;
+		hasStartedMoving = hasStartedMoving && !setHasStartedMoving;
+	}
+	Vector3D GetPosition() const {
+		return transform.p;
+	}
+	Vector3D GetP0() const {
+		return p0;
+	}
+
+	void setForce(const Vector3D& force) { f = force; }
+	void addForce(const Vector3D& force) { f += force; }
+	Vector3D getForce() { return f; }
+	Vector3D& Vel() { return v; }
+	void setMass(const double& m) { setW(1 / m); }
+	void setW(const double& w) { this->w = w; }
+	double getMass() { return 1 / w; }
+	double getW() { return w; }
+	void setDamping(const double& damping) { this->damping = damping; }
+	double getDamping() { return damping; }
 
 
 	void setIntegrateEuler() { integrateFunc = &Particle::eulerIntegrate; }
@@ -26,12 +59,8 @@ public:
 	virtual void SetRenderItemPrefab(const RenderItem_Prefab& ri);
 
 	virtual RenderItem* GetRenderItem() const { return renderItem; }
-protected:
-	RenderItemP* renderItem;
 
-private:
-	bool hasStartedMoving;
-	void (Particle::* integrateFunc)(double);
+
 protected:
 
 	Particle(): renderItem(nullptr) {};
@@ -44,8 +73,8 @@ protected:
 
 	virtual void Integrate(double dt);
 
-	void eulerIntegrate(double dt);
-	void semiEulerIntegrate(double dt);
-	void verletIntegrate(double dt);
+	void eulerIntegrate(double dt, const Vector3D&a);
+	void semiEulerIntegrate(double dt, const Vector3D&a);
+	void verletIntegrate(double dt, const Vector3D&a);
 };
 
