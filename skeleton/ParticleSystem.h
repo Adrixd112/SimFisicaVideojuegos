@@ -2,9 +2,11 @@
 #include "ParticleEmitter.h";
 #include "BetterParticle.h";
 #include "ForceGenerator.h"
+#include "SingleUpdateForceGenerator.h"
 
 #include <memory>
 #include <vector>;
+#include <array>;
 #include "Utils.h";
 
 
@@ -15,19 +17,19 @@ class ParticleSystem
 {
 private:
 
-	GenericBetterParticle* particles[STATIC_MAX_PARTICLE_COUNT];
 
-	
+	GenericBetterParticle* particles[STATIC_MAX_PARTICLE_COUNT];
 
 	Stack<int,STATIC_MAX_PARTICLE_COUNT> emptySpaces;
 
-	std::shared_ptr<ForceGenerator> generalForceGenerators[STATIC_MAX_PARTICLE_COUNT];
+	std::shared_ptr<ForceGenerator> generalForceGenerators[STATIC_MAX_FORCEGEN_COUNT];
 
-	//generadores de fuerzas aplicados solo a la particula i.
-	std::vector<std::shared_ptr<ForceGenerator>> specificForceGenerators[STATIC_MAX_PARTICLE_COUNT];
+	Stack<int, STATIC_MAX_FORCEGEN_COUNT> emptyGeneralForceGeneratorSpaces;
 
-	Stack<int, STATIC_MAX_FORCEGEN_COUNT> emptyForceGeneratorSpaces;
+	std::shared_ptr<SingleUpdateForceGenerator> singleUpdateForceGenerators[STATIC_MAX_FORCEGEN_COUNT];
 
+	Stack<int, STATIC_MAX_FORCEGEN_COUNT> emptySingleUpdateForceGeneratorSpaces;
+	
 	bool forceGeneratorsActive;
 
 	bool active;
@@ -49,8 +51,7 @@ public:
 		if (emptySpaces.empty())	return nullptr;
 		int posInParticleArray = emptySpaces.top();emptySpaces.pop();
 		if (particles[posInParticleArray] != nullptr) delete particles[posInParticleArray];
-		particles[posInParticleArray] = new BP(particle);
-		specificForceGenerators[posInParticleArray].clear();
+		particles[posInParticleArray] = new(particles[posInParticleArray]) BP(particle);
 		return static_cast<BP*>(particles[posInParticleArray]);
 	}
 
@@ -60,19 +61,17 @@ public:
 		if (emptySpaces.empty())	return nullptr;
 		int posInParticleArray = emptySpaces.top();emptySpaces.pop();
 		if (particles[posInParticleArray] != nullptr) delete particles[posInParticleArray];
-		particles[posInParticleArray] = new BP(particle);
-		specificForceGenerators[posInParticleArray].clear();
+		particles[posInParticleArray] = new(particles[posInParticleArray]) BP(particle);
 		posInArray = posInParticleArray;
 		return static_cast<BP*>(particles[posInParticleArray]);
 	}
 
 	std::shared_ptr<ForceGenerator> addForceGenerator(std::shared_ptr<ForceGenerator> fg);
+	std::shared_ptr<SingleUpdateForceGenerator> addForceGenerator(std::shared_ptr<SingleUpdateForceGenerator> fg);
 
-	std::shared_ptr<ForceGenerator> addForceGeneratorToParticleID(std::shared_ptr<ForceGenerator> fg, const int id,bool canBeAddedTwice = false);
-
-	bool removeForceGeneratorFromParticleId(std::shared_ptr<ForceGenerator> fg, const int id);
-	
 	bool removeForceGenerator(std::shared_ptr<ForceGenerator> fg);
+	bool removeForceGenerator(std::shared_ptr<SingleUpdateForceGenerator> fg);
+
 
 	void updateParticles(float dt,float sceneT); 
 

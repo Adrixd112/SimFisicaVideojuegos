@@ -9,7 +9,9 @@ ParticleSystem::ParticleSystem() :active(true), forceGeneratorsActive(true)
 	}
 	for (int i = 0; i < STATIC_MAX_FORCEGEN_COUNT;i++) {
 		generalForceGenerators[i] = nullptr;
-		emptyForceGeneratorSpaces.push(STATIC_MAX_FORCEGEN_COUNT - i - 1);
+		singleUpdateForceGenerators[i] = nullptr;
+		emptyGeneralForceGeneratorSpaces.push(STATIC_MAX_FORCEGEN_COUNT - i - 1);
+		emptySingleUpdateForceGeneratorSpaces.push(STATIC_MAX_FORCEGEN_COUNT - i - 1);
 	}
 
 }
@@ -26,8 +28,7 @@ BetterParticle<void>* ParticleSystem::addParticle(const Vector3D& pos, const Vec
 {
 	if (emptySpaces.empty())	return nullptr;
 	int posInParticleArray = emptySpaces.top();emptySpaces.pop();
-	particles[posInParticleArray] = new BetterParticle<void>(pos, v, deathCountdown, damping, w);
-	specificForceGenerators[posInParticleArray].clear();
+	particles[posInParticleArray] = new(particles[posInParticleArray]) BetterParticle<void>(pos, v, deathCountdown, damping, w);
 	return static_cast<BetterParticle<void>*>(particles[posInParticleArray]);
 }
 
@@ -35,59 +36,27 @@ BetterParticle<void>* ParticleSystem::addParticle(const Vector3D& pos, int& posI
 {
 	if (emptySpaces.empty())	return nullptr;
 	int posInParticleArray = emptySpaces.top();emptySpaces.pop();
-	particles[posInParticleArray] = new BetterParticle<void>(pos, v, deathCountdown, damping, w);
-	specificForceGenerators[posInParticleArray].clear();
+	particles[posInParticleArray] = new(particles[posInParticleArray]) BetterParticle<void>(pos, v, deathCountdown, damping, w);
 	posInArray = posInParticleArray;
 	return static_cast<BetterParticle<void>*>(particles[posInParticleArray]);
 }
 
 std::shared_ptr<ForceGenerator> ParticleSystem::addForceGenerator(std::shared_ptr<ForceGenerator> fg)
 {
-	if (emptyForceGeneratorSpaces.empty())	return nullptr;
-	int posInForceGenArray = emptyForceGeneratorSpaces.top();emptyForceGeneratorSpaces.pop();
+	if (emptyGeneralForceGeneratorSpaces.empty())	return nullptr;
+	int posInForceGenArray = emptyGeneralForceGeneratorSpaces.top();emptyGeneralForceGeneratorSpaces.pop();
 	generalForceGenerators[posInForceGenArray] = fg;
+
 	return fg;
 }
 
-std::shared_ptr<ForceGenerator> ParticleSystem::addForceGeneratorToParticleID(std::shared_ptr<ForceGenerator> fg, const int id, bool canBeAddedTwice)
+std::shared_ptr<SingleUpdateForceGenerator> ParticleSystem::addForceGenerator(std::shared_ptr<SingleUpdateForceGenerator> fg)
 {
-	assert(id >= 0 && id<STATIC_MAX_PARTICLE_COUNT);
-	assert(particles[id] != nullptr);
-	int i = 0;
-	bool encontrado = false;
-	while (i < specificForceGenerators[id].size() && !encontrado) {
-		encontrado = specificForceGenerators[id][i] == fg;
-		i++;
-	}
-	if (encontrado) i--;
+	if (emptySingleUpdateForceGeneratorSpaces.empty())	return nullptr;
+	int posInForceGenArray = emptySingleUpdateForceGeneratorSpaces.top();emptySingleUpdateForceGeneratorSpaces.pop();
+	singleUpdateForceGenerators[posInForceGenArray] = fg;
 
-	if(canBeAddedTwice || !encontrado)
-	{
-		specificForceGenerators[id].push_back(fg);
-		return fg;
-	}
-	else {
-			return specificForceGenerators[id][i];
-
-	}
-}
-
-bool ParticleSystem::removeForceGeneratorFromParticleId(std::shared_ptr<ForceGenerator> fg, const int id)
-{
-	assert(id >= 0 && id < STATIC_MAX_PARTICLE_COUNT);
-	assert(particles[id]!= nullptr);
-
-	auto it = specificForceGenerators[id].begin();;
-	bool encontrado = false;
-	while (it!=specificForceGenerators[id].end() && !encontrado) {
-		encontrado = *it == fg;
-		it++;
-	}
-	if (encontrado) {
-		it--;
-		specificForceGenerators[id].erase(it);
-	}
-	return encontrado;
+	return fg;
 }
 
 bool ParticleSystem::removeForceGenerator(std::shared_ptr<ForceGenerator> fg)
@@ -96,13 +65,30 @@ bool ParticleSystem::removeForceGenerator(std::shared_ptr<ForceGenerator> fg)
 	int i = 0;
 	while (i < STATIC_MAX_FORCEGEN_COUNT || !encontrado) {
 		encontrado = generalForceGenerators[i] == fg;
-		
 		i++;
 	}
 	if (encontrado) {
 		i--;
 		generalForceGenerators[i].reset();
 		generalForceGenerators[i] = nullptr;
+		emptyGeneralForceGeneratorSpaces.push(i);
+	}
+	return encontrado;
+}
+
+bool ParticleSystem::removeForceGenerator(std::shared_ptr<SingleUpdateForceGenerator> fg)
+{
+	bool encontrado = false;
+	int i = 0;
+	while (i < STATIC_MAX_FORCEGEN_COUNT || !encontrado) {
+		encontrado = singleUpdateForceGenerators[i] == fg;
+		i++;
+	}
+	if (encontrado) {
+		i--;
+		singleUpdateForceGenerators[i].reset();
+		singleUpdateForceGenerators[i] = nullptr;
+		emptySingleUpdateForceGeneratorSpaces.push(i);
 	}
 	return encontrado;
 }
@@ -110,6 +96,7 @@ bool ParticleSystem::removeForceGenerator(std::shared_ptr<ForceGenerator> fg)
 void ParticleSystem::updateParticles(float dt,float sceneT)
 {
 	if (!active) return;
+
 	if (forceGeneratorsActive) {
 		for (int fi = 0;fi < STATIC_MAX_FORCEGEN_COUNT;fi++) {
 			std::shared_ptr<ForceGenerator> fgen = generalForceGenerators[fi];
@@ -117,34 +104,41 @@ void ParticleSystem::updateParticles(float dt,float sceneT)
 				fgen->update(sceneT);
 			}
 		}
-	}
 
-	for (int i = 0; i < STATIC_MAX_PARTICLE_COUNT;i++) {
-		if (particles[i] != nullptr)
-			if (particles[i]->GetAlive())
-			{
-				Vector3D forceSum = Vector3D::Zero;
-				if(particles[i]->w!=0)
+		//update y superposición de fuerzas de los generadores
+		for (int fi = 0;fi < STATIC_MAX_FORCEGEN_COUNT;fi++) {
+			std::shared_ptr<SingleUpdateForceGenerator> fgen = singleUpdateForceGenerators[fi];
+			if (fgen != nullptr && fgen->getActive()) {
+				fgen->update(sceneT);
+				if(fgen->canCalculateForces(particles))
+				fgen->addForces(particles);
+			}
+		}
+
+		//furezas generales e integracion
+		for (int i = 0; i < STATIC_MAX_PARTICLE_COUNT;i++) {
+			if (particles[i] != nullptr)
+				if (particles[i]->GetAlive())
 				{
-					if (forceGeneratorsActive) {
+					if (particles[i]->getW() != 0)
 						for (int fi = 0;fi < STATIC_MAX_FORCEGEN_COUNT;fi++) {
 							std::shared_ptr<ForceGenerator> fgen = generalForceGenerators[fi];
 							if (fgen != nullptr && fgen->getActive()) {
-								forceSum += fgen->CalculateForce(particles[i]);//a = F/m = F*w
+								particles[i]->addForce(fgen->CalculateForce(particles[i]));
 							}
 						}
+
+					particles[i]->Integrate(dt);
+
+					if (!particles[i]->GetAlive())
+					{
+						emptySpaces.push(i);
+						delete particles[i];
+						particles[i] = nullptr;
 					}
-					particles[i]->a = forceSum * particles[i]->w;
 				}
-
-				particles[i]->Integrate(dt);
-
-				if (!particles[i]->GetAlive())
-				{
-					emptySpaces.push(i);
-					delete particles[i];
-					particles[i] = nullptr;
-				}
-			}
+		}
 	}
+	
+
 }

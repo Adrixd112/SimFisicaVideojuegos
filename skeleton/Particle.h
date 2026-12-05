@@ -7,9 +7,15 @@ class Particle
 
 private:
 	bool hasStartedMoving;
-	void (Particle::* integrateFunc)(double);
+	void (Particle::* integrateFunc)(double,const Vector3D&);
 
 	Vector3D p0;
+	Vector3D f;
+
+	double w; // 1/m
+	Vector3D v;
+	double damping;
+
 	physx::PxTransform transform;
 
 protected:
@@ -17,22 +23,30 @@ protected:
 	RenderItemP* renderItem;
 public:
 
-	Vector3D v;
-	Vector3D a;
+	
+
 	void SetPosition(const Vector3D& p,bool setHasStartedMoving = false) {
 		p0 = p;
 		transform.p = p;
 		hasStartedMoving = hasStartedMoving && !setHasStartedMoving;
 	}
-	Vector3D GetPosition() {
+	Vector3D GetPosition() const {
 		return transform.p;
 	}
-	Vector3D GetP0() {
+	Vector3D GetP0() const {
 		return p0;
 	}
-	double w; // 1/m
 
-	double damping;
+	void setForce(const Vector3D& force) { f = force; }
+	void addForce(const Vector3D& force) { f += force; }
+	Vector3D getForce() { return f; }
+	Vector3D& Vel() { return v; }
+	void setMass(const double& m) { setW(1 / m); }
+	void setW(const double& w) { this->w = w; }
+	double getMass() { return 1 / w; }
+	double getW() { return w; }
+	void setDamping(const double& damping) { this->damping = damping; }
+	double getDamping() { return damping; }
 
 
 	void setIntegrateEuler() { integrateFunc = &Particle::eulerIntegrate; }
@@ -59,8 +73,8 @@ protected:
 
 	virtual void Integrate(double dt);
 
-	void eulerIntegrate(double dt);
-	void semiEulerIntegrate(double dt);
-	void verletIntegrate(double dt);
+	void eulerIntegrate(double dt, const Vector3D&a);
+	void semiEulerIntegrate(double dt, const Vector3D&a);
+	void verletIntegrate(double dt, const Vector3D&a);
 };
 

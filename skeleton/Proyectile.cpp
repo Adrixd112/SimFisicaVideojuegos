@@ -4,12 +4,12 @@
 
 void Proyectile::RecalculateSimulateds(const Vector3D& vReal,double wReal,double vRealProp)//prop vsimulada/vreal)
 {
-	v = vReal * vRealProp;
+	Vel() = vReal * vRealProp;
 	vRealProp2 = pow(vRealProp, 2);
 
-	w = wReal * vRealProp2;
+	setW(wReal * vRealProp2);
 
-	std::cout << "vre:" << vReal <<"mod: "<<vReal.magnitude() << " vs:" << v <<"mod: " << v.magnitude() << "\n";
+	//std::cout << "vre:" << vReal <<"mod: "<<vReal.magnitude() << " vs:" << v <<"mod: " << v.magnitude() << "\n";
 }
 
 Proyectile::Proyectile(const Vector3D& pos, double vRealProp, const Vector3D& vReal, double deathCountdown, double damping,double w) :
@@ -47,7 +47,7 @@ std::function<void(Proyectile*,double)> Proyectile::generateTrail(float d, const
 
 			while (daccum > 0) {
 
-				ps->addParticle(particleToClone)->SetPosition(self->GetP0() + self->v.normalize() * daccum);
+				ps->addParticle(particleToClone)->SetPosition(self->GetP0() + self->Vel().normalize() * daccum);
 				daccum -= d;
 			}
 		}

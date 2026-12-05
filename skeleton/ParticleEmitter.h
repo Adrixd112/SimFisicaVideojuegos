@@ -81,8 +81,8 @@ private:
 
 			if (pNueva)
 			{
-				pNueva->v = { 0,0, vel };
-				pNueva->v.RotateToDirPlane(dir);
+				pNueva->Vel() = { 0,0, vel };
+				pNueva->Vel().RotateToDirPlane(dir);
 				pNueva->SetPosition(this->GetPosition() + SquaredUniformDistribution_Oriented(dir, w, h));
 			}
 		}
@@ -127,7 +127,7 @@ private:
 
 				Vector3D posF = pos * rMax + 10*dir;
 
-				pNueva->v = (posF - pos0).normalize()*vel;
+				pNueva->Vel() = (posF - pos0).normalize()*vel;
 
 				pNueva->SetPosition( pos0 + this->GetPosition());
 			}
@@ -173,7 +173,7 @@ private:
 
 				Vector3D posF = pos * rMax + 10 * dir;
 
-				pNueva->v = (posF - pos0).normalize() * vel;
+				pNueva->Vel() = ((posF - pos0).normalize() * vel);
 
 				pNueva->SetPosition(pos0 + this->GetPosition());
 			}

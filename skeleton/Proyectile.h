@@ -24,7 +24,7 @@ protected:
 	Proyectile(double m, const Vector3D& pos, const Vector3D& dirV, double vReal, double vSim,double deathCountdown = -1,  double damping = 0.97);
 
 	virtual void Integrate(double dt) override {
-		this->a += Vector3D(0, (vRealProp2 - 1) * -9.81, 0); //para contrarestar la gravedad
+		//this->a += Vector3D(0, (vRealProp2 - 1) * -9.81, 0); //para contrarestar la gravedad
 		std::cout << deathCountdown << "\n";
 		BetterParticle<Proyectile>::Integrate(dt);
 	}

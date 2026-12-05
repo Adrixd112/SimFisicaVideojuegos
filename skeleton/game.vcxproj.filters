@@ -32,6 +32,7 @@
     <ClCompile Include="ExplosionForceGenerator.cpp" />
     <ClCompile Include="Scene_3B.cpp" />
     <ClCompile Include="SpringForceGenerator.cpp" />
+    <ClCompile Include="SingleUpdateForceGenerator.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="core.hpp" />
@@ -67,6 +68,7 @@
     <ClInclude Include="ExplosionForceGenerator.h" />
     <ClInclude Include="Scene_3B.h" />
     <ClInclude Include="SpringForceGenerator.h" />
+    <ClInclude Include="SingleUpdateForceGenerator.h" />
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Render">
