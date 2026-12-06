@@ -43,7 +43,10 @@ public:
 
 	BetterParticle<void>* addParticle(const Vector3D& pos, const Vector3D& v = Vector3D::Zero,  float deathCountdown = -1, double damping = 0.97, double w = 1);
 
-	BetterParticle<void>* addParticle(const Vector3D& pos, int& posInArray, const Vector3D& v = Vector3D::Zero, float deathCountdown = -1, double damping = 0.97, double w = 1);
+	int addParticleGetPos(const Vector3D& pos, const Vector3D& v = Vector3D::Zero, float deathCountdown = -1, double damping = 0.97, double w = 1);
+	int addParticleGetPos(const Vector3D& pos, BetterParticle<void>*& particleAdded, const Vector3D& v = Vector3D::Zero, float deathCountdown = -1, double damping = 0.97, double w = 1);
+	int addParticleGetPos_PVM(const Vector3D& pos, const Vector3D& v, double m, float deathCountdown=-1, double damping=0.97);
+
 
 	template<typename BP>
 	BP* addParticle(const Particle_Prefab<BP>& particle)
@@ -51,19 +54,32 @@ public:
 		if (emptySpaces.empty())	return nullptr;
 		int posInParticleArray = emptySpaces.top();emptySpaces.pop();
 		if (particles[posInParticleArray] != nullptr) delete particles[posInParticleArray];
-		particles[posInParticleArray] = new(particles[posInParticleArray]) BP(particle);
+		particles[posInParticleArray] = new BP(particle);
 		return static_cast<BP*>(particles[posInParticleArray]);
 	}
 
 	template<typename BP>
-	BP* addParticle(const Particle_Prefab<BP>& particle, int&posInArray)
+	int addParticleGetPos(const Particle_Prefab<BP>& particle)
 	{
-		if (emptySpaces.empty())	return nullptr;
+		if (emptySpaces.empty())	return -1;
 		int posInParticleArray = emptySpaces.top();emptySpaces.pop();
 		if (particles[posInParticleArray] != nullptr) delete particles[posInParticleArray];
-		particles[posInParticleArray] = new(particles[posInParticleArray]) BP(particle);
-		posInArray = posInParticleArray;
-		return static_cast<BP*>(particles[posInParticleArray]);
+		particles[posInParticleArray] = new BP(particle);
+		return posInParticleArray;
+	}
+
+	template<typename BP>
+	int addParticleGetPos(const Particle_Prefab<BP>& particle, BP*&particleAdded)
+	{
+		int pos = addParticleGetPos(particle);
+		if(pos!=-1)
+		{
+			particleAdded = static_cast<BP*>(particles[posInParticleArray]);
+		}
+		else {
+			particleAdded = nullptr;
+		}
+		return pos;
 	}
 
 	std::shared_ptr<ForceGenerator> addForceGenerator(std::shared_ptr<ForceGenerator> fg);

@@ -31,6 +31,7 @@
 #include "Scene_2.h"
 #include "Scene_3.h"
 #include "Scene_3B.h"
+#include "Scene_4_muelles.h"
 
 #include <foundation/PxSimpleTypes.h>
 #include <PxPhysicsVersion.h> // <- Macros for PhysX version checking
@@ -117,6 +118,7 @@ void initPhysics(bool interactive)
 	SceneManager::instance().registerScene<Scene_2>("Escena2");
 	SceneManager::instance().registerScene<Scene_3>("Escena3");
 	SceneManager::instance().registerScene<Scene_3B>("Escena3B");
+	SceneManager::instance().registerScene<Scene_4_muelles>("Escena4");
 	// Cargar la escena inicial
 	SceneManager::instance().changeScene("EscenaVacia");
 

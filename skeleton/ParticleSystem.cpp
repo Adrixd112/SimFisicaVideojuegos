@@ -28,18 +28,40 @@ BetterParticle<void>* ParticleSystem::addParticle(const Vector3D& pos, const Vec
 {
 	if (emptySpaces.empty())	return nullptr;
 	int posInParticleArray = emptySpaces.top();emptySpaces.pop();
-	particles[posInParticleArray] = new(particles[posInParticleArray]) BetterParticle<void>(pos, v, deathCountdown, damping, w);
+	if(particles[posInParticleArray] != nullptr) delete particles[posInParticleArray];
+	particles[posInParticleArray] = new BetterParticle<void>(pos, v, deathCountdown, damping);
 	return static_cast<BetterParticle<void>*>(particles[posInParticleArray]);
 }
 
-BetterParticle<void>* ParticleSystem::addParticle(const Vector3D& pos, int& posInArray, const Vector3D& v, float deathCountdown, double damping, double w)
+int ParticleSystem::addParticleGetPos(const Vector3D& pos, const Vector3D& v, float deathCountdown, double damping, double w)
 {
-	if (emptySpaces.empty())	return nullptr;
+	if (emptySpaces.empty())	return -1;
 	int posInParticleArray = emptySpaces.top();emptySpaces.pop();
-	particles[posInParticleArray] = new(particles[posInParticleArray]) BetterParticle<void>(pos, v, deathCountdown, damping, w);
-	posInArray = posInParticleArray;
-	return static_cast<BetterParticle<void>*>(particles[posInParticleArray]);
+	if(particles[posInParticleArray] != nullptr) delete particles[posInParticleArray];
+	particles[posInParticleArray] = new BetterParticle<void>(pos, v, deathCountdown, damping, w);
+	return posInParticleArray;
 }
+
+int ParticleSystem::addParticleGetPos(const Vector3D& pos, BetterParticle<void>*& particleAdded, const Vector3D& v, float deathCountdown, double damping, double w)
+{
+	int posInArray = addParticleGetPos(pos,v,deathCountdown,damping,w);
+	if (posInArray != -1)
+	{
+		particleAdded = static_cast<BetterParticle<void>*>(particles[posInArray]);
+	}
+	else {
+		particleAdded = nullptr;
+	}
+	return posInArray;
+}
+
+int ParticleSystem::addParticleGetPos_PVM(const Vector3D& pos, const Vector3D& v, double m, float deathCountdown, double damping)
+{
+	int posInArray = addParticleGetPos(pos, v, deathCountdown, damping, 1/m);
+	return posInArray;
+}
+
+
 
 std::shared_ptr<ForceGenerator> ParticleSystem::addForceGenerator(std::shared_ptr<ForceGenerator> fg)
 {

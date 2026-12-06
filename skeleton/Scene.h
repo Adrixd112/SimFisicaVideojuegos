@@ -170,11 +170,17 @@ public:
 
 
 	//eficientes al escribir
+	
+	template <typename BP>
+	Particle_Prefab<BP> GenerateBetterParticlePrefab_INFMass(const Vector3D& pos, double damping = 0.97, float deathCountdown = -1) {
+		BP bp = BP(pos, Vector3D::Zero, deathCountdown, damping, 0);
+		return bp;
+	}
 
 	template <typename BP>
-	Particle_Prefab<BP> GenerateBetterParticlePrefab(float deathCountdown = -1, double m = 1, double damping = 0.97) {
+	Particle_Prefab<BP> GenerateBetterParticlePrefab(  const Vector3D& pos, double m = 1, double damping = 0.97 , float deathCountdown = -1) {
 		double w = 1 / m;
-		BP bp = BP(Vector3D::Zero, Vector3D::Zero, deathCountdown, damping, w);
+		BP bp = BP(pos, Vector3D::Zero, deathCountdown, damping, w);
 		return bp;
 	}
 
